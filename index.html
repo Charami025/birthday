@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>佟佟的赛罗奥特曼生日冒险</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+```
+    body {
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        overflow-x: hidden;
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    
+    .screen {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        position: relative;
+    }
+    
+    .hidden {
+        display: none !important;
+    }
+    
+    #screen1 {
+        background: linear-gradient(to bottom, #2563eb, #7c3aed, #ec4899);
+    }
+    
+    #screen2 {
+        background: linear-gradient(to bottom, #4f46e5, #2563eb);
+    }
+    
+    #screen3 {
+        background: linear-gradient(to bottom, #fbbf24, #f97316, #ef4444);
+    }
+    
+    #screen4 {
+        background: linear-gradient(to bottom, #581c87, #1e3a8a, #000000);
+    }
+    
+    #screen5 {
+        background: linear-gradient(to bottom, #f472b4, #a855f7, #3b82f6);
+    }
+    
+    .content-box {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        text-align: center;
+    }
+    
+    .emoji-large {
+        font-size: 100px;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+    
+    h1 {
+        font-size: 48px;
+        color: white;
+        margin-bottom: 30px;
+        text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    h2 {
+        font-size: 36px;
+        color: #2563eb;
+        margin-bottom: 20px;
+    }
+    
+    p {
+        font-size: 24px;
+        line-height: 1.8;
+        color: #1f2937;
+        margin-bottom: 20px;
+    }
+    
+    .btn {
+        background: linear-gradient(to right, #ef4444, #f97316);
+        color: white;
+        border: none;
+        padding: 20px 50px;
+        font-size: 28px;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s;
+        margin-top: 20px;
+        display: inline-block;
+        width: auto;
+        min-width: 200px;
+    }
+    
+    .btn:active {
+        transform: scale(0.95);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    input {
+        width: 100%;
+        padding: 20px;
+        font-size: 24px;
+        border: 4px solid #3b82f6;
+        border-radius: 20px;
+        text-align: center;
+        margin: 20px 0;
+    }
+    
+    .game-area {
+        position: relative;
+        height: 400px;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 30px;
+        overflow: hidden;
+        border: 4px solid #3b82f6;
+        margin: 20px 0;
+    }
+    
+    .score-board {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    .score-text {
+        font-size: 32px;
+        font-weight: bold;
+        color: #fbbf24;
+    }
+    
+    .hero {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 60px;
+        animation: bounce 1s infinite;
+    }
+    
+    .target {
+        position: absolute;
+        font-size: 60px;
+        cursor: pointer;
+        animation: fall 3s linear forwards;
+        transition: transform 0.1s;
+    }
+    
+    .target:active {
+        transform: scale(1.3);
+    }
+    
+    .message {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fbbf24;
+        color: #000;
+        padding: 30px 60px;
+        border-radius: 50px;
+        font-size: 32px;
+        font-weight: bold;
+        z-index: 1000;
+        animation: popup 0.5s;
+    }
+    
+    .firework {
+        position: absolute;
+        font-size: 40px;
+        animation: float 4s infinite;
+        pointer-events: none;
+    }
+    
+    .special-box {
+        background: linear-gradient(to right, #fbbf24, #f97316);
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px 0;
+    }
+    
+    .special-box p {
+        color: white;
+    }
+    
+    .stats-box {
+        background: #dbeafe;
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px 0;
+    }
+    
+    .stats-box p {
+        color: #1e40af;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0) translateX(-50%); }
+        50% { transform: translateY(-20px) translateX(-50%); }
+    }
+    
+    @keyframes fall {
+        0% { 
+            top: -10%; 
+            opacity: 1;
+        }
+        100% { 
+            top: 110%; 
+            opacity: 0.3;
+        }
+    }
+    
+    @keyframes float {
+        0% { 
+            transform: translateY(0) rotate(0deg); 
+            opacity: 1; 
+        }
+        50% { 
+            transform: translateY(-100px) rotate(180deg); 
+            opacity: 0.5; 
+        }
+        100% { 
+            transform: translateY(-200px) rotate(360deg); 
+            opacity: 0; 
+        }
+    }
+    
+    @keyframes popup {
+        0% { transform: translate(-50%, -50%) scale(0); }
+        50% { transform: translate(-50%, -50%) scale(1.1); }
+        100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    
+    @media (max-width: 768px) {
+        h1 { font-size: 36px; }
+        h2 { font-size: 28px; }
+        p { font-size: 20px; }
+        .btn { font-size: 24px; padding: 15px 40px; }
+        .emoji-large { font-size: 80px; }
+        .content-box { padding: 30px 20px; }
+    }
+</style>
+```
+
+</head>
+<body>
+
+```
+<div id="screen1" class="screen">
+    <div style="text-align: center;">
+        <div class="emoji-large">🦸‍♂️</div>
+        <h1>赛罗奥特曼特别任务</h1>
+        <div class="content-box">
+            <p>你好！小勇士！<br/>我是赛罗奥特曼！<br/>今天有个超级重要的任务需要你帮忙！</p>
+            <button class="btn" onclick="showScreen2()">开始任务 →</button>
+        </div>
+    </div>
+</div>
+
+<div id="screen2" class="screen hidden">
+    <div class="content-box">
+        <div style="font-size: 80px; margin-bottom: 20px;">⭐</div>
+        <h2>特别的日子！</h2>
+        <p>佟佟，今天是你的生日！🎂<br/>
+        光之国为你准备了特别的生日礼物！<br/>
+        但是有怪兽想要破坏你的生日派对！<br/>
+        我需要你和我一起保护地球！</p>
+        <input type="text" id="nameInput" value="佟佟" placeholder="输入你的名字">
+        <button class="btn" onclick="showScreen3()">我准备好了！</button>
+    </div>
+</div>
+
+<div id="screen3" class="screen hidden">
+    <div style="text-align: center;">
+        <div style="font-size: 120px; margin-bottom: 20px;">✨</div>
+        <h1>变身！</h1>
+        <div class="content-box">
+            <p id="transformMsg" style="font-size: 32px; font-weight: bold; color: #7c3aed;">变身成奥特曼战士！</p>
+            <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; font-size: 80px;">
+                <span style="animation: bounce 1s infinite;">⚡</span>
+                <span style="animation: bounce 1s infinite 0.2s;">✨</span>
+                <span style="animation: bounce 1s infinite 0.4s;">⚡</span>
+            </div>
+            <button class="btn" onclick="showScreen4()">变身完成！</button>
+        </div>
+    </div>
+</div>
+
+<div id="screen4" class="screen hidden">
+    <div class="content-box" style="background: rgba(59, 130, 246, 0.95);">
+        <div style="font-size: 80px; margin-bottom: 20px;">🦸‍♂️</div>
+        <h2 style="color: white;">紧急任务！</h2>
+        <p style="color: white;" id="missionMsg">战士！<br/>
+        怪兽大军来了！<br/>
+        点击怪兽👾打败它们！<br/>
+        收集能量水晶💎获得力量！<br/>
+        打败5只怪兽就能解救地球！</p>
+        
+        <div class="score-board">
+            <p class="score-text">得分: <span id="score">0</span> | 水晶: <span id="crystal">0</span></p>
+        </div>
+        
+        <button class="btn" id="gameBtn" onclick="startBattle()">开始战斗！</button>
+        
+        <div id="gameZone" class="game-area hidden">
+            <div class="hero">🦸‍♂️</div>
+        </div>
+    </div>
+</div>
+
+<div id="screen5" class="screen hidden">
+    <div class="content-box">
+        <div style="font-size: 100px; margin-bottom: 20px;">🎉</div>
+        <div style="font-size: 100px; color: #fbbf24; margin-bottom: 20px;">🏆</div>
+        <h2 style="color: #ec4899;">任务完成！</h2>
+        <p style="font-size: 28px;">太厉害了！<span id="heroName">战士</span>！<br/>
+        你成功保护了地球！🌍<br/>
+        你是真正的奥特曼战士！</p>
+        
+        <div class="special-box">
+            <p style="font-size: 36px;">🎂 生日快乐 🎂</p>
+            <p style="font-size: 32px;">亲爱的佟佟！</p>
+            <p style="font-size: 24px;">祝你6岁生日快乐！<br/>
+            愿你像赛罗奥特曼一样<br/>
+            勇敢、善良、充满力量！</p>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; font-size: 60px;">
+            <span style="color: #ef4444;">❤️</span>
+            <span style="color: #fbbf24;">⭐</span>
+            <span style="color: #ef4444;">❤️</span>
+        </div>
+
+        <div class="stats-box">
+            <p style="font-size: 28px; font-weight: bold;">🏆 战斗记录 🏆</p>
+            <p style="font-size: 32px; margin-top: 20px;">
+                打败怪兽: <span id="finalScore">0</span>只<br/>
+                收集水晶: <span id="finalCrystal">0</span>个
+            </p>
+        </div>
+
+        <button class="btn" onclick="resetAll()">再玩一次！</button>
+    </div>
+</div>
+
+<div id="msgBox" class="message hidden"></div>
+
+<script>
+    var userName = '佟佟';
+    var gameScore = 0;
+    var gameCrystal = 0;
+    var isPlaying = false;
+    var gameTimer = null;
+    var spawnTimer = null;
+
+    function showScreen2() {
+        document.getElementById('screen1').classList.add('hidden');
+        document.getElementById('screen2').classList.remove('hidden');
+    }
+
+    function showScreen3() {
+        var input = document.getElementById('nameInput').value.trim();
+        if (input) userName = input;
+        
+        document.getElementById('screen2').classList.add('hidden');
+        document.getElementById('screen3').classList.remove('hidden');
+        document.getElementById('transformMsg').textContent = userName + '！变身成奥特曼战士！';
+    }
+
+    function showScreen4() {
+        document.getElementById('screen3').classList.add('hidden');
+        document.getElementById('screen4').classList.remove('hidden');
+        document.getElementById('missionMsg').innerHTML = userName + '战士！<br/>怪兽大军来了！<br/>点击怪兽👾打败它们！<br/>收集能量水晶💎获得力量！<br/>打败5只怪兽就能解救地球！';
+    }
+
+    function showScreen5() {
+        document.getElementById('screen4').classList.add('hidden');
+        document.getElementById('screen5').classList.remove('hidden');
+        document.getElementById('heroName').textContent = userName;
+        document.getElementById('finalScore').textContent = gameScore;
+        document.getElementById('finalCrystal').textContent = gameCrystal;
+        makeFireworks();
+    }
+
+    function showMsg(txt) {
+        var box = document.getElementById('msgBox');
+        box.textContent = txt;
+        box.classList.remove('hidden');
+        setTimeout(function() {
+            box.classList.add('hidden');
+        }, 1000);
+    }
+
+    function spawnTarget() {
+        if (!isPlaying) return;
+        
+        var zone = document.getElementById('gameZone');
+        var item = document.createElement('div');
+        var isBad = Math.random() > 0.3;
+        
+        item.className = 'target';
+        item.textContent = isBad ? '👾' : '💎';
+        item.style.left = (Math.random() * 80) + '%';
+        item.setAttribute('data-kind', isBad ? 'bad' : 'good');
+        
+        item.onclick = function() {
+            var kind = this.getAttribute('data-kind');
+            if (kind === 'bad') {
+                gameScore++;
+                showMsg('打中了！+1分');
+                document.getElementById('score').textContent = gameScore;
+            } else {
+                gameCrystal++;
+                showMsg('获得能量水晶！');
+                document.getElementById('crystal').textContent = gameCrystal;
+            }
+            this.remove();
+        };
+        
+        zone.appendChild(item);
+        
+        setTimeout(function() {
+            if (item.parentNode) item.remove();
+        }, 3000);
+    }
+
+    function startBattle() {
+        if (isPlaying) return;
+        
+        isPlaying = true;
+        gameScore = 0;
+        gameCrystal = 0;
+        document.getElementById('score').textContent = '0';
+        document.getElementById('crystal').textContent = '0';
+        document.getElementById('gameBtn').disabled = true;
+        document.getElementById('gameBtn').textContent = '战斗中...';
+        document.getElementById('gameZone').classList.remove('hidden');
+        
+        spawnTimer = setInterval(function() {
+            spawnTarget();
+        }, 1500);
+        
+        gameTimer = setTimeout(function() {
+            stopBattle();
+        }, 20000);
+    }
+
+    function stopBattle() {
+        isPlaying = false;
+        clearInterval(spawnTimer);
+        clearTimeout(gameTimer);
+        
+        document.getElementById('gameBtn').disabled = false;
+        document.getElementById('gameBtn').textContent = '开始战斗！';
+        
+        var items = document.querySelectorAll('.target');
+        for (var i = 0; i < items.length; i++) {
+            items[i].remove();
+        }
+        
+        if (gameScore >= 5) {
+            showMsg('太棒了' + userName + '！你成功保护了地球！');
+            setTimeout(function() {
+                showScreen5();
+            }, 2000);
+        } else {
+            showMsg('继续努力！再来一次！');
+            document.getElementById('gameZone').classList.add('hidden');
+        }
+    }
+
+    function makeFireworks() {
+        var box = document.getElementById('screen5');
+        var icons = ['🎂', '🎉', '🎈', '⭐', '🎁'];
+        
+        for (var i = 0; i < 20; i++) {
+            (function(idx) {
+                setTimeout(function() {
+                    var fw = document.createElement('div');
+                    fw.className = 'firework';
+                    fw.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    fw.style.left = (Math.random() * 100) + '%';
+                    fw.style.top = (Math.random() * 100) + '%';
+                    fw.style.animationDelay = (Math.random() * 2) + 's';
+                    fw.style.animationDuration = (3 + Math.random() * 2) + 's';
+                    box.appendChild(fw);
+                    
+                    setTimeout(function() {
+                        fw.remove();
+                    }, 5000);
+                }, idx * 200);
+            })(i);
+        }
+    }
+
+    function resetAll() {
+        gameScore = 0;
+        gameCrystal = 0;
+        userName = '佟佟';
+        isPlaying = false;
+        
+        document.getElementById('screen5').classList.add('hidden');
+        document.getElementById('screen1').classList.remove('hidden');
+        document.getElementById('nameInput').value = '佟佟';
+        document.getElementById('gameZone').classList.add('hidden');
+    }
+</script>
+```
+
+</body>
+</html>
